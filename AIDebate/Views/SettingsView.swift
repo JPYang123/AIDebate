@@ -8,7 +8,8 @@ struct SettingsView: View {
         NavigationView {
             Form {
                 // Voice Selection Section
-                Section(header: Text("Voice Selection (OpenAI TTS)")) {
+                Section(header: Text("Voice Selection (OpenAI Realtime)"),
+                        footer: Text("Debate messages are read aloud by an AI-generated voice.")) {
                     Picker("Voice", selection: $viewModel.selectedVoice) {
                         ForEach(viewModel.availableVoices, id: \.self) { voice in
                             Text(voice.capitalized).tag(voice)

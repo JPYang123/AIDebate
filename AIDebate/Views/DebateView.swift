@@ -37,21 +37,7 @@ struct DebateView: View {
                 }
             }
             .onTapGesture { hideKeyboard() }
-            .overlay(
-                Group {
-                    if viewModel.isConvertingSpeech {
-                        VStack(spacing: 8) {
-                            ProgressView()
-                            Text("Converting to Speech…")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        .padding(12)
-                        .background(.regularMaterial)
-                        .cornerRadius(12)
-                    }
-                }
-            )
+            .modifier(SpeechControls(service: viewModel.ttsService))
             .task {
                 await viewModel.startDebate()
             }
