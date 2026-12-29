@@ -10,7 +10,6 @@ class DebateViewModel: ObservableObject {
     @Published var messages: [DebateMessage] = []
     @Published var isDebating = false
     @Published var isResearching = false
-    @Published var isConvertingSpeech = false
     @Published var pastDebates: [DebateRecord] = []
 
     // API Keys
@@ -21,16 +20,16 @@ class DebateViewModel: ObservableObject {
     @Published var groqKey = ""
 
     // Voice and Language Selection
-    @Published var selectedVoice: String = "nova"
+    @Published var selectedVoice = RealtimeSpeech.voice(nil)
     @Published var selectedLanguage: String = "English"
 
     private let aiService: AIServiceProtocol
     private let researchService: ResearchService
-    private let ttsService = TextToSpeechService()
+    let ttsService = TextToSpeechService()
     private let storage = DebateStorageService()
     
     // Lists for UI Pickers
-    let availableVoices = ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer"]
+    let availableVoices = RealtimeSpeech.voices
     let availableLanguages = ["English", "Spanish", "French", "German", "Italian", "Japanese", "Chinese", "Korean", "Portuguese"]
 
     let availableModels: [AIModel] = [
@@ -62,7 +61,7 @@ class DebateViewModel: ObservableObject {
         geminiKey = defaults.string(forKey: "gemini_key") ?? ""
         deepseekKey = defaults.string(forKey: "deepseek_key") ?? ""
         groqKey = defaults.string(forKey: "groq_key") ?? ""
-        selectedVoice = defaults.string(forKey: "selected_voice") ?? "nova"
+        selectedVoice = RealtimeSpeech.voice(defaults.string(forKey: "selected_voice"))
         selectedLanguage = defaults.string(forKey: "selected_language") ?? "English"
     }
 
@@ -271,15 +270,7 @@ class DebateViewModel: ObservableObject {
     }
 
     func speakMessage(_ message: DebateMessage) {
-        isConvertingSpeech = true
-        Task {
-            do {
-                try await ttsService.speak(text: message.message, voice: selectedVoice, apiKey: openAIKey)
-            } catch {
-                print("TTS error: \(error.localizedDescription)")
-            }
-            await MainActor.run { self.isConvertingSpeech = false }
-        }
+        ttsService.speak(text: message.message, voice: selectedVoice, apiKey: openAIKey)
     }
 
     func exportDebate() -> String {

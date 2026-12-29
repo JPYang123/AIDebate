@@ -53,6 +53,7 @@ struct DebateHistoryDetailView: View {
                 }
                 .padding()
             }
+            .modifier(SpeechControls(service: viewModel.ttsService))
             .navigationTitle(debate.topic)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
